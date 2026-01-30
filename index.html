@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            background-color: lightblue;
+            text-align: center;
+        }
+
+        #digital-clock {
+            font-size: 100px;
+            font-weight: bolder;
+            color: white;
+        }
+
+        .title {
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .cat-container {
+            width: 500px;
+            height: 500px;
+            margin: auto;
+        }
+
+        #cat-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 30px;
+            transition: opacity 1s ease;
+        }
+
+        .fade-out {
+            opacity: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="title">🐈ねこ時計</div>
+        <div id="digital-clock">00:00:00</div>
+        <div class="cat-container" onclick="getCatImage()">
+            <img id="cat-image" src="" alt="ねこ">
+        </div>
+    </div>
+
+    <script>
+        //オブジェクトに時計の表示要素をオブジェクトとして取得
+        clockDiv = document.getElementById('digital-clock');
+        //猫画像用の要素をオブジェクトとして取得
+        catImg = document.getElementById('cat-image');
+        function updateClock() {
+            const now = new Date();
+            // 時・分・秒を2桁に揃えて表示
+            clockDiv.innerText = now.toLocaleTimeString();
+        }
+        setInterval(updateClock, 1000);
+        
+        async function getCatImage() {
+            catImg.classList.add('fade-out');
+            setTimeout(async()=>{
+                try{
+                    const res = await
+                fetch("https://api.thecatapi.com/v1/images/search");
+            const data = await res.json();
+            catImg.src = data[0].url; // 新しい画像の住所をセット
+            catImg.onload=function(){
+                catImg.classList.remove('fade-out');
+            };
+                }catch(error){
+                    console.error("图片获取失败", error);
+                }
+            },1000);
+            
+        }
+        getCatImage();
+        setInterval(getCatImage, 5000); // 5秒ごとに実行
+    </script>
+</body>
+
+</html>
